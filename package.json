@@ -1,0 +1,40 @@
+{
+  "name": "quick-commerce-marketplace",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "concurrently \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "node --watch server/index.js",
+    "dev:web": "vite --host 0.0.0.0",
+    "start": "node server/index.js",
+    "build": "vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "seed": "node server/seed.js",
+    "migrate:postgres": "node server/migrate-json-to-postgres.js",
+    "backup": "node server/run-backup.js",
+    "restore:backup": "node server/run-restore.js",
+    "preflight": "npm test && npm run build",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^5.0.0",
+    "bcryptjs": "^3.0.2",
+    "compression": "^1.8.1",
+    "concurrently": "^9.2.1",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.1",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.468.0",
+    "nodemailer": "^9.0.4",
+    "pdfkit": "^0.17.2",
+    "pg": "^8.22.0",
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1",
+    "recharts": "^3.1.2",
+    "vite": "^7.1.2"
+  }
+}

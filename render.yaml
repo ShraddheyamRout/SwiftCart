@@ -1,0 +1,77 @@
+services:
+  - type: web
+    name: swiftcart-marketplace
+    env: docker
+    plan: starter
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: DATABASE_URL
+        sync: false
+      - key: POSTGRES_SSL
+        value: "true"
+      - key: API_RATE_LIMIT_PER_MINUTE
+        value: "600"
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: INITIAL_OWNER_PASSWORD
+        sync: false
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
+      - key: UPI_PAYEE_NAME
+        sync: false
+      - key: UPI_QR_IMAGE_URL
+        value: /bharatpe-payment-qr.jpeg
+      - key: UPLOAD_DIR
+        value: /data/uploads
+      - key: UPLOAD_MAX_FILES
+        value: "8"
+      - key: UPLOAD_MAX_IMAGE_MB
+        value: "5"
+      - key: JSON_BODY_LIMIT
+        value: 30mb
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SECURE
+        value: "false"
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: NOTIFICATION_FROM_EMAIL
+        sync: false
+      - key: SMS_PROVIDER
+        value: twilio
+      - key: REQUIRE_SMS_NOTIFICATIONS
+        value: "false"
+      - key: TWILIO_ACCOUNT_SID
+        sync: false
+      - key: TWILIO_AUTH_TOKEN
+        sync: false
+      - key: TWILIO_FROM_NUMBER
+        sync: false
+      - key: ENABLE_DAILY_BACKUPS
+        value: "true"
+      - key: BACKUP_DIR
+        value: /data/backups
+      - key: BACKUP_TIME_UTC
+        value: "02:00"
+      - key: BACKUP_RETENTION_DAYS
+        value: "14"
+      - key: METRICS_TOKEN
+        generateValue: true
+    disk:
+      name: swiftcart-backups
+      mountPath: /data
+      sizeGB: 1

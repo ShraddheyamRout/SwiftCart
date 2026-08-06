@@ -1,0 +1,7 @@
+node_modules/
+dist/
+server/data/*.json
+server/backups/
+*.json.gz
+*.log
+.env
