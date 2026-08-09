@@ -49,7 +49,7 @@ export async function runBackup(reason = "manual") {
     data: db
   };
   const bytes = await gzipAsync(Buffer.from(JSON.stringify(payload, null, 2)));
-  const fileName = `swiftcart-backup-${timestampForFile()}.json.gz`;
+  const fileName = `studentcart-backup-${timestampForFile()}.json.gz`;
   const filePath = path.join(backupDir(), fileName);
   await fs.writeFile(filePath, bytes);
   await cleanupOldBackups();

@@ -52,7 +52,7 @@ function product(id, overrides) {
     discount: 0,
     category: "General",
     subcategory: "Featured",
-    brand: "SwiftCart",
+    brand: "StudentCart",
     stock: 100,
     reservedStock: 0,
     warehouse: "Delhi NCR Hub",
@@ -346,7 +346,7 @@ export async function createSeedData() {
       {
         id: customerId,
         name: "Customer User",
-        email: "customer@swiftcart.test",
+        email: "customer@studentcart.test",
         passwordHash: customerHash,
         role: "customer",
         phone: "+91 90000 20002",
@@ -475,14 +475,14 @@ export async function createSeedData() {
         actorId: "u-owner",
         action: "seed.created",
         entity: "system",
-        entityId: "swiftcart",
+        entityId: "studentcart",
         createdAt: now
       }
     ],
     siteSettings: {
-      storeName: "SwiftCart",
+      storeName: "StudentCart",
       deliveryPromise: "8-18 min",
-      supportEmail: "support@swiftcart.test",
+      supportEmail: "support@studentcart.test",
       currency: "INR"
     }
   };
@@ -502,9 +502,9 @@ function normalizeDb(db) {
     recentlyViewed: [],
     auditLogs: [],
     siteSettings: {
-      storeName: "SwiftCart",
+      storeName: "StudentCart",
       deliveryPromise: "8-18 min",
-      supportEmail: "support@swiftcart.test",
+      supportEmail: "support@studentcart.test",
       currency: "INR"
     }
   };
@@ -611,9 +611,14 @@ function normalizeDb(db) {
 
 function getPool() {
   if (!pool) {
+    const connectionString = process.env.DATABASE_URL;
+    const shouldUseSsl = process.env.POSTGRES_SSL === "true" || (process.env.NODE_ENV === "production" && process.env.POSTGRES_SSL !== "false");
+    const normalizedConnectionString = shouldUseSsl
+      ? String(connectionString || "").replace(/[?&]sslmode=(require|prefer|verify-ca)(&|$)/, (match, _mode, suffix) => suffix === "&" ? "?" : "")
+      : connectionString;
     pool = new Pool({
-      connectionString: process.env.DATABASE_URL,
-      ssl: process.env.POSTGRES_SSL === "true" || (process.env.NODE_ENV === "production" && process.env.POSTGRES_SSL !== "false")
+      connectionString: normalizedConnectionString,
+      ssl: shouldUseSsl
         ? { rejectUnauthorized: false }
         : undefined,
       max: Number(process.env.POSTGRES_POOL_MAX || 10),
@@ -643,12 +648,12 @@ async function ensurePostgresDb() {
         updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
       )
     `);
-    const result = await client.query("SELECT id FROM app_state WHERE id = $1", ["swiftcart"]);
+    const result = await client.query("SELECT id FROM app_state WHERE id = $1", ["studentcart"]);
     if (!result.rowCount) {
       const seed = await createSeedData();
       await client.query(
         "INSERT INTO app_state (id, data) VALUES ($1, $2::jsonb)",
-        ["swiftcart", JSON.stringify(seed)]
+        ["studentcart", JSON.stringify(seed)]
       );
     }
   } finally {
@@ -666,7 +671,7 @@ export async function ensureDb() {
 export async function readDb() {
   await ensureDb();
   if (usePostgres) {
-    const result = await getPool().query("SELECT data FROM app_state WHERE id = $1", ["swiftcart"]);
+    const result = await getPool().query("SELECT data FROM app_state WHERE id = $1", ["studentcart"]);
     if (!result.rowCount) {
       ensurePromise = null;
       await ensureDb();
@@ -687,7 +692,7 @@ export async function writeDb(db) {
        VALUES ($1, $2::jsonb, now())
        ON CONFLICT (id)
        DO UPDATE SET data = EXCLUDED.data, updated_at = now()`,
-      ["swiftcart", JSON.stringify(normalizeDb(db))]
+      ["studentcart", JSON.stringify(normalizeDb(db))]
     );
     return;
   }

@@ -12,7 +12,7 @@ const backupPath = process.argv[2];
 const confirmed = process.argv.includes("--confirm");
 
 if (!backupPath) {
-  throw new Error("Backup file path is required. Example: npm run restore:backup -- server/backups/swiftcart-backup-file.json.gz --confirm");
+  throw new Error("Backup file path is required. Example: npm run restore:backup -- server/backups/studentcart-backup-file.json.gz --confirm");
 }
 
 if (!confirmed) {
@@ -25,7 +25,7 @@ const payload = JSON.parse(raw.toString("utf8"));
 const data = payload.data || payload;
 
 if (!data || !Array.isArray(data.users) || !Array.isArray(data.products) || !Array.isArray(data.orders)) {
-  throw new Error("Backup file does not look like a valid SwiftCart backup.");
+  throw new Error("Backup file does not look like a valid StudentCart backup.");
 }
 
 const safetyBackup = await runBackup("pre-restore");

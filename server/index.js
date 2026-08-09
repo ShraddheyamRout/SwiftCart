@@ -10,6 +10,7 @@ import compression from "compression";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import PDFDocument from "pdfkit";
+import * as Sentry from "@sentry/node";
 import {
   createAccessToken,
   createRefreshToken,
@@ -30,8 +31,20 @@ import {
 
 dotenv.config({ quiet: true });
 
+const sentryEnabled = Boolean(process.env.SENTRY_DSN && process.env.NODE_ENV !== "test");
+
+if (sentryEnabled) {
+  Sentry.init({
+    dsn: process.env.SENTRY_DSN,
+    environment: process.env.NODE_ENV || "development",
+    tracesSampleRate: Number(process.env.SENTRY_TRACES_SAMPLE_RATE || 0.05),
+    sendDefaultPii: false
+  });
+}
+
 const app = express();
 const port = Number(process.env.PORT || 5000);
+const storeName = process.env.STORE_NAME || "StudentCart";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const appRoot = path.resolve(__dirname, "..");
@@ -306,7 +319,7 @@ function normalizeProduct(input, existing = {}) {
     discount,
     category: String(input.category ?? existing.category ?? "General").trim(),
     subcategory: String(input.subcategory ?? existing.subcategory ?? "Featured").trim(),
-    brand: String(input.brand ?? existing.brand ?? "SwiftCart").trim(),
+    brand: String(input.brand ?? existing.brand ?? "StudentCart").trim(),
     stock,
     reservedStock,
     warehouse: String(input.warehouse ?? existing.warehouse ?? "Main Warehouse").trim(),
@@ -791,7 +804,7 @@ function renderInvoicePdf(res, order, customer) {
 
   doc
     .fontSize(22)
-    .text("SwiftCart Invoice", { align: "left" })
+    .text(`${storeName} Invoice`, { align: "left" })
     .fontSize(10)
     .fillColor("#65716a")
     .text("Professional marketplace invoice", { align: "left" })
@@ -848,7 +861,7 @@ function renderInvoicePdf(res, order, customer) {
   doc.moveDown();
   doc.font("Helvetica").fillColor("#65716a").fontSize(9);
   doc.text(`Payment: ${order.payment.method} / ${paymentStatusFromAmounts(order)}`);
-  doc.text("Thank you for shopping with SwiftCart.");
+  doc.text(`Thank you for shopping with ${storeName}.`);
   doc.end();
 }
 
@@ -1068,7 +1081,7 @@ app.get("/api/health", asyncHandler(async (_req, res) => {
   const store = dataStoreInfo();
   res.json({
     ok: true,
-    service: "swiftcart-api",
+    service: "studentcart-api",
     time: nowIso(),
     environment: process.env.NODE_ENV || "development",
     uptimeSeconds: Math.round(process.uptime()),
@@ -1082,7 +1095,8 @@ app.get("/api/health", asyncHandler(async (_req, res) => {
     integrations: {
       upiQr: "configured",
       messaging: messagingStatus(),
-      backups: backupStatus()
+      backups: backupStatus(),
+      sentry: sentryEnabled ? "configured" : "needs_configuration"
     },
     health: dashboardHealth(db)
   });
@@ -1095,16 +1109,16 @@ app.get("/api/metrics", assertMetricsAccess, asyncHandler(async (_req, res) => {
   const failedPayments = db.transactions.filter((transaction) => transaction.status === "failed").length;
   const openSupport = db.supportTickets.filter((ticket) => ticket.status !== "closed").length;
   const rows = {
-    swiftcart_uptime_seconds: Math.round(process.uptime()),
-    swiftcart: db.users.length,
-    swiftcart_products_total: db.products.length,
-    swiftcart_orders_total: db.orders.length,
-    swiftcart_pending_payments_total: pendingPayments,
-    swiftcart_failed_payments_total: failedPayments,
-    swiftcart_open_support_tickets_total: openSupport,
-    swiftcart_memory_heap_used_bytes: memory.heapUsed,
-    swiftcart_memory_rss_bytes: memory.rss,
-    swiftcart_database_postgres_enabled: dataStoreInfo().mode === "postgres" ? 1 : 0
+    studentcart_uptime_seconds: Math.round(process.uptime()),
+    studentcart_users_total: db.users.length,
+    studentcart_products_total: db.products.length,
+    studentcart_orders_total: db.orders.length,
+    studentcart_pending_payments_total: pendingPayments,
+    studentcart_failed_payments_total: failedPayments,
+    studentcart_open_support_tickets_total: openSupport,
+    studentcart_memory_heap_used_bytes: memory.heapUsed,
+    studentcart_memory_rss_bytes: memory.rss,
+    studentcart_database_postgres_enabled: dataStoreInfo().mode === "postgres" ? 1 : 0
   };
   res.type("text/plain").send(Object.entries(rows).map(([key, value]) => `${key} ${value}`).join("\n"));
 }));
@@ -2466,6 +2480,10 @@ app.get(/.*/, asyncHandler(async (_req, res, next) => {
   }
   next();
 }));
+
+if (sentryEnabled) {
+  Sentry.setupExpressErrorHandler(app);
+}
 
 app.use((err, req, res, _next) => {
   logger.error("request_error", {

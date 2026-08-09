@@ -1,4 +1,4 @@
-# SwiftCart Free Production Readiness Guide
+# StudentCart Free Production Readiness Guide
 
 This guide explains, step by step, how to fix the remaining production gaps with free or free-tier tools wherever possible.
 
@@ -179,6 +179,8 @@ SMTP_USER=your-brevo-smtp-login
 SMTP_PASS=your-brevo-smtp-key
 NOTIFICATION_FROM_EMAIL=orders@your-domain.com
 ```
+
+Brevo requires an SMTP key as `SMTP_PASS`. A blank password or the text `No Password` will fail authentication.
 
 6. Restart/redeploy the app.
 7. Test forgot password OTP and order notifications.
@@ -634,6 +636,7 @@ Follow this order:
 - Backup restore command added.
 - Owner local multi-image upload added.
 - Guest customer checkout added with mandatory name, phone, and address.
+- Sentry backend/frontend error monitoring added through environment variables.
 - Docs updated for QR-only payment and restore testing.
 
 ## 14. What I Need From You To Continue End-To-End
@@ -644,7 +647,7 @@ Give me these when you are ready:
 Final website/domain:
 PostgreSQL DATABASE_URL:
 SMTP host:
-SMTP port:
+SMTP port: 587
 SMTP user:
 SMTP password:
 Sender email:

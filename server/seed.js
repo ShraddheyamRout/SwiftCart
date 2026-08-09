@@ -7,4 +7,4 @@ const data = await createSeedData();
 await writeDb(data);
 
 const store = dataStoreInfo();
-console.log(`Seeded SwiftCart data in ${store.mode}${store.path ? ` at ${store.path}` : ""}`);
+console.log(`Seeded StudentCart data in ${store.mode}${store.path ? ` at ${store.path}` : ""}`);

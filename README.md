@@ -1,4 +1,4 @@
-# SwiftCart Marketplace
+# StudentCart Marketplace
 
 A Blinkit/Amazon-style general marketplace application with separate customer and owner access.
 
@@ -85,6 +85,7 @@ Set these variables before going live:
 ```text
 NODE_ENV=production
 PORT=5000
+STORE_NAME=StudentCart
 CLIENT_ORIGIN=https://your-domain.com
 PUBLIC_APP_URL=https://your-domain.com
 GOOGLE_SITE_VERIFICATION=google-search-console-token
@@ -115,6 +116,10 @@ BACKUP_DIR=/data/backups
 BACKUP_TIME_UTC=02:00
 BACKUP_RETENTION_DAYS=14
 METRICS_TOKEN=private-random-token
+SENTRY_DSN=https://public@sentry.example/project
+SENTRY_TRACES_SAMPLE_RATE=0.05
+VITE_SENTRY_DSN=https://public@sentry.example/project
+VITE_SENTRY_TRACES_SAMPLE_RATE=0.05
 ```
 
 Owner access is restricted to the approved seeded owner emails. Do not expose owner signup publicly.
@@ -122,8 +127,8 @@ Owner access is restricted to the approved seeded owner emails. Do not expose ow
 ## Deploy with Docker
 
 ```bash
-docker build -t swiftcart-marketplace .
-docker run -p 5000:5000 --env-file .env swiftcart-marketplace
+docker build -t studentcart-marketplace .
+docker run -p 5000:5000 --env-file .env studentcart-marketplace
 ```
 
 Then open:
@@ -138,8 +143,8 @@ http://localhost:5000
 2. Create a Render Blueprint from `render.yaml`.
 3. Create or connect a PostgreSQL database and set `DATABASE_URL`.
 4. Add `CLIENT_ORIGIN` and `PUBLIC_APP_URL` after the service URL is known.
-5. Add SMTP credentials, Twilio credentials, UPI display name, upload settings, `GOOGLE_SITE_VERIFICATION`, and `INITIAL_OWNER_PASSWORD`.
-6. Open `/api/health` to confirm PostgreSQL, QR payments, notifications, backups, and launch health.
+5. Add SMTP credentials, Twilio credentials, UPI display name, upload settings, Sentry DSN, `GOOGLE_SITE_VERIFICATION`, and `INITIAL_OWNER_PASSWORD`.
+6. Open `/api/health` to confirm PostgreSQL, QR payments, notifications, backups, Sentry, and launch health.
 7. Use `Authorization: Bearer <METRICS_TOKEN>` to scrape `/api/metrics`.
 
 ## Google Search / Public Access

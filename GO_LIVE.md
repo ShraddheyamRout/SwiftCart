@@ -1,4 +1,4 @@
-# SwiftCart Go-Live Runbook
+# StudentCart Go-Live Runbook
 
 This project is ready to deploy, but a public launch needs real service accounts and secrets. The code cannot become publicly reachable until it is connected to hosting, PostgreSQL, payments, email/SMS, and a public URL.
 
@@ -18,6 +18,7 @@ Set these in the hosting provider:
 ```text
 NODE_ENV=production
 PORT=5000
+STORE_NAME=StudentCart
 DATABASE_URL=postgresql://...
 POSTGRES_SSL=true
 CLIENT_ORIGIN=https://your-domain.com
@@ -48,7 +49,13 @@ BACKUP_DIR=/data/backups
 BACKUP_TIME_UTC=02:00
 BACKUP_RETENTION_DAYS=14
 METRICS_TOKEN=private-random-token
+SENTRY_DSN=https://public@sentry.example/project
+SENTRY_TRACES_SAMPLE_RATE=0.05
+VITE_SENTRY_DSN=https://public@sentry.example/project
+VITE_SENTRY_TRACES_SAMPLE_RATE=0.05
 ```
+
+For Brevo, `SMTP_PASS` must be the generated Brevo SMTP key. Brevo rejects blank passwords or the text `No Password`.
 
 ## 3. Seed Or Migrate Data
 

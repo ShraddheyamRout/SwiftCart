@@ -6,9 +6,12 @@ import path from "node:path";
 
 process.env.NODE_ENV = "test";
 process.env.PORT = "0";
-const testDataDir = path.join(os.tmpdir(), `swiftcart-test-${Date.now()}`);
+const testDataDir = path.join(os.tmpdir(), `studentcart-test-${Date.now()}`);
 process.env.DATA_FILE = path.join(testDataDir, "db.json");
 process.env.DATABASE_URL = "";
+process.env.INITIAL_OWNER_PASSWORD = "Shraddheyam";
+process.env.METRICS_TOKEN = "";
+process.env.SENTRY_DSN = "";
 process.env.BACKUP_DIR = path.join(testDataDir, "backups");
 process.env.UPLOAD_DIR = path.join(testDataDir, "uploads");
 process.env.ENABLE_DAILY_BACKUPS = "false";
@@ -52,7 +55,7 @@ after(async () => {
   await fs.rm(testDataDir, { recursive: true, force: true });
 });
 
-describe("SwiftCart API", () => {
+describe("StudentCart API", () => {
   it("returns health status", async () => {
     const response = await request("/api/health");
     assert.equal(response.status, 200);
@@ -61,7 +64,7 @@ describe("SwiftCart API", () => {
   });
 
   it("lets customers browse products and blocks owner analytics", async () => {
-    const session = await login("customer@swiftcart.test", "Customer@123");
+    const session = await login("customer@studentcart.test", "Customer@123");
     const products = await request("/api/products", {
       headers: { Authorization: `Bearer ${session.accessToken}` }
     });
@@ -78,7 +81,7 @@ describe("SwiftCart API", () => {
       method: "POST",
       body: {
         name: "Unauthorized Owner",
-        email: "owner2@swiftcart.test",
+        email: "owner2@studentcart.test",
         password: "Customer@123"
       }
     });
@@ -88,7 +91,7 @@ describe("SwiftCart API", () => {
   });
 
   it("supports customer signup and server-side logout", async () => {
-    const email = `customer-${Date.now()}@swiftcart.test`;
+    const email = `customer-${Date.now()}@studentcart.test`;
     const signup = await request("/api/auth/signup/customer", {
       method: "POST",
       body: {
@@ -140,8 +143,8 @@ describe("SwiftCart API", () => {
     const response = await request("/api/metrics");
     assert.equal(response.status, 200);
     const text = await response.text();
-    assert.match(text, /swiftcart_orders_total/);
-    assert.match(text, /swiftcart_database_postgres_enabled 0/);
+    assert.match(text, /studentcart_orders_total/);
+    assert.match(text, /studentcart_database_postgres_enabled 0/);
   });
 
   it("lets owners inspect and create backups", async () => {
@@ -160,11 +163,11 @@ describe("SwiftCart API", () => {
     });
     assert.equal(createResponse.status, 201);
     const data = await createResponse.json();
-    assert.match(data.backup.fileName, /^swiftcart-backup-/);
+    assert.match(data.backup.fileName, /^studentcart-backup-/);
   });
 
   it("returns customer recommendations", async () => {
-    const session = await login("customer@swiftcart.test", "Customer@123");
+    const session = await login("customer@studentcart.test", "Customer@123");
     const response = await request("/api/recommendations", {
       headers: { Authorization: `Bearer ${session.accessToken}` }
     });
@@ -214,7 +217,7 @@ describe("SwiftCart API", () => {
         discount: 5,
         category: "General",
         subcategory: "Testing",
-        brand: "SwiftCart QA",
+        brand: "StudentCart QA",
         stock: 3,
         images: uploadData.urls
       }
@@ -240,7 +243,7 @@ describe("SwiftCart API", () => {
   });
 
   it("exposes only QR payment options and rejects non-QR checkout", async () => {
-    const session = await login("customer@swiftcart.test", "Customer@123");
+    const session = await login("customer@studentcart.test", "Customer@123");
     const productsResponse = await request("/api/products");
     const { products } = await productsResponse.json();
     const cartResponse = await request("/api/cart/items", {
@@ -291,7 +294,7 @@ describe("SwiftCart API", () => {
       method: "POST",
       body: {
         name: "QR Customer",
-        email: `qr-${Date.now()}@swiftcart.test`,
+        email: `qr-${Date.now()}@studentcart.test`,
         password: "Customer@123",
         phone: "9876543210"
       }

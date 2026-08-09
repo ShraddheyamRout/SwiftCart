@@ -1,8 +1,8 @@
-# SwiftCart Delivery Handoff
+# StudentCart Delivery Handoff
 
 ## Delivery Status
 
-SwiftCart is ready as a complete working marketplace application for client review and single-instance deployment.
+StudentCart is ready as a complete working marketplace application for client review and single-instance deployment.
 
 ## Included Portals
 
@@ -94,8 +94,8 @@ Use `render.yaml` as a Blueprint. It creates:
 ## Docker Deployment
 
 ```bash
-docker build -t swiftcart-marketplace .
-docker run -p 5000:5000 --env-file .env swiftcart-marketplace
+docker build -t studentcart-marketplace .
+docker run -p 5000:5000 --env-file .env studentcart-marketplace
 ```
 
 Open:

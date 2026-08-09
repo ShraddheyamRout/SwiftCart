@@ -102,14 +102,14 @@ async function sendSms(to, text) {
 }
 
 export async function sendOtpToUser(user, otp) {
-  const subject = "Your SwiftCart password reset OTP";
-  const text = `Your SwiftCart OTP is ${otp}. It expires in 10 minutes.`;
+  const subject = "Your StudentCart password reset OTP";
+  const text = `Your StudentCart OTP is ${otp}. It expires in 10 minutes.`;
   return sendUserMessage(user, subject, text);
 }
 
 export async function sendNotificationToUser(user, notification) {
   if (!user) return { email: { status: "missing_user" }, sms: { status: "missing_user" } };
-  const subject = `${process.env.STORE_NAME || "SwiftCart"}: ${notification.title}`;
+  const subject = `${process.env.STORE_NAME || "StudentCart"}: ${notification.title}`;
   const text = `${notification.title}\n\n${notification.message}`;
   return sendUserMessage(user, subject, text);
 }

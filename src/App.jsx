@@ -104,10 +104,10 @@ const defaultFilters = {
 };
 const ownerCategoryOptions = ["Electronics", "Fashion", "Beauty", "Home", "Sports", "Books", "Toys", "Pharmacy", "General"];
 const paymentQrImage = "/bharatpe-payment-qr.jpeg";
-const guestCartKey = "swiftcart-guest-cart";
-const guestWishlistKey = "swiftcart-guest-wishlist";
-const guestOrdersKey = "swiftcart-guest-orders";
-const guestRecentKey = "swiftcart-guest-recent";
+const guestCartKey = "studentcart-guest-cart";
+const guestWishlistKey = "studentcart-guest-wishlist";
+const guestOrdersKey = "studentcart-guest-orders";
+const guestRecentKey = "studentcart-guest-recent";
 const publicGuestUser = {
   id: "guest",
   name: "Guest customer",
@@ -320,7 +320,7 @@ function AuthPage({ onAuth, notify, onGuest, initialMode = "login" }) {
         <div className="brand-mark">
           <span><Store size={28} /></span>
           <div>
-            <strong>SwiftCart</strong>
+            <strong>StudentCart</strong>
             <small>General marketplace</small>
           </div>
         </div>
@@ -381,8 +381,8 @@ function App() {
 
   function notify(message) {
     setToast(message);
-    window.clearTimeout(window.swiftCartToast);
-    window.swiftCartToast = window.setTimeout(() => setToast(""), 3800);
+    window.clearTimeout(window.studentCartToast);
+    window.studentCartToast = window.setTimeout(() => setToast(""), 3800);
   }
 
   function handleAuth(session) {
@@ -1123,7 +1123,7 @@ function CustomerHeader({ user, isGuest, view, setView, filters, updateFilter, c
     <header className="topbar">
       <button className="logo-button" onClick={() => setView("shop")}>
         <span><Store size={22} /></span>
-        <strong>SwiftCart</strong>
+        <strong>StudentCart</strong>
       </button>
 
       <div className="delivery-chip">
@@ -2130,7 +2130,7 @@ function OwnerPortal({ auth, onLogout, notify }) {
       <aside className="owner-sidebar">
         <button className="logo-button" onClick={() => setView("dashboard")}>
           <span><Store size={22} /></span>
-          <strong>SwiftCart</strong>
+          <strong>StudentCart</strong>
         </button>
         <nav>
           <button className={view === "dashboard" ? "active" : ""} onClick={() => setView("dashboard")}><LayoutDashboard size={18} /> Dashboard</button>
