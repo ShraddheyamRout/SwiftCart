@@ -60,15 +60,18 @@ const allowedOwnerEmails = new Set([
 
 function assertProductionConfig() {
   if (process.env.NODE_ENV !== "production") return;
-  const unsafeAccessSecret = !process.env.JWT_ACCESS_SECRET || process.env.JWT_ACCESS_SECRET === "dev-access-secret-change-me";
-  const unsafeRefreshSecret = !process.env.JWT_REFRESH_SECRET || process.env.JWT_REFRESH_SECRET === "dev-refresh-secret-change-me";
+  const looksPlaceholder = (value) => /change-this|replace-with|your-|your_|example|private-random|long-random/i.test(String(value || ""));
+  const unsafeAccessSecret = !process.env.JWT_ACCESS_SECRET || process.env.JWT_ACCESS_SECRET.length < 32 || looksPlaceholder(process.env.JWT_ACCESS_SECRET);
+  const unsafeRefreshSecret = !process.env.JWT_REFRESH_SECRET || process.env.JWT_REFRESH_SECRET.length < 32 || looksPlaceholder(process.env.JWT_REFRESH_SECRET);
+  const unsafeOwnerPassword = !process.env.INITIAL_OWNER_PASSWORD || process.env.INITIAL_OWNER_PASSWORD.length < 12 || looksPlaceholder(process.env.INITIAL_OWNER_PASSWORD);
+  const unsafeMetricsToken = !process.env.METRICS_TOKEN || process.env.METRICS_TOKEN.length < 24 || looksPlaceholder(process.env.METRICS_TOKEN);
   const missing = [];
   if (unsafeAccessSecret) missing.push("JWT_ACCESS_SECRET");
   if (unsafeRefreshSecret) missing.push("JWT_REFRESH_SECRET");
   if (!process.env.CLIENT_ORIGIN) missing.push("CLIENT_ORIGIN");
   if (!process.env.PUBLIC_APP_URL) missing.push("PUBLIC_APP_URL");
   if (!process.env.DATABASE_URL) missing.push("DATABASE_URL");
-  if (!process.env.INITIAL_OWNER_PASSWORD || process.env.INITIAL_OWNER_PASSWORD.length < 12) missing.push("INITIAL_OWNER_PASSWORD with at least 12 characters");
+  if (unsafeOwnerPassword) missing.push("INITIAL_OWNER_PASSWORD with at least 12 non-placeholder characters");
   if (!isEmailConfigured()) missing.push("SMTP_* and NOTIFICATION_FROM_EMAIL");
   if (process.env.REQUIRE_SMS_NOTIFICATIONS === "true" && !isSmsConfigured()) {
     missing.push("SMS_PROVIDER=twilio and TWILIO_*");
@@ -76,7 +79,7 @@ function assertProductionConfig() {
   if (process.env.ENABLE_DAILY_BACKUPS !== "true") missing.push("ENABLE_DAILY_BACKUPS=true");
   if (!process.env.BACKUP_DIR) missing.push("BACKUP_DIR");
   if (!process.env.UPLOAD_DIR) missing.push("UPLOAD_DIR");
-  if (!process.env.METRICS_TOKEN) missing.push("METRICS_TOKEN");
+  if (unsafeMetricsToken) missing.push("METRICS_TOKEN with at least 24 non-placeholder characters");
 
   if (missing.length) {
     throw new Error(`Production configuration missing: ${missing.join(", ")}`);

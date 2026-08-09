@@ -14,6 +14,7 @@
     "migrate:postgres": "node server/migrate-json-to-postgres.js",
     "backup": "node server/run-backup.js",
     "restore:backup": "node server/run-restore.js",
+    "verify:smtp": "node server/verify-smtp.js",
     "preflight": "npm test && npm run build",
     "test": "node --test server/tests/*.test.js"
   },

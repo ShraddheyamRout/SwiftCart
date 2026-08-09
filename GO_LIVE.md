@@ -57,6 +57,16 @@ VITE_SENTRY_TRACES_SAMPLE_RATE=0.05
 
 For Brevo, `SMTP_PASS` must be the generated Brevo SMTP key. Brevo rejects blank passwords or the text `No Password`.
 
+Verify email before launch:
+
+```bash
+npm run verify:smtp
+```
+
+If this fails with `535 Authentication failed`, regenerate the Brevo SMTP key and copy the matching Brevo SMTP login exactly from the Brevo SMTP settings page.
+
+If this fails with `525 Unauthorized IP address`, Brevo accepted the login format but blocked the server IP. In Brevo, open Settings > Security > Authorized IPs and authorize the outbound IP of your local machine or hosting server, then run `npm run verify:smtp` again.
+
 ## 3. Seed Or Migrate Data
 
 For a fresh production database:

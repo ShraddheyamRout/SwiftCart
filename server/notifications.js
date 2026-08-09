@@ -54,6 +54,15 @@ function getTransporter() {
   return transporter;
 }
 
+export async function verifyEmailTransport() {
+  if (!isEmailConfigured()) {
+    return { status: "needs_configuration" };
+  }
+
+  await getTransporter().verify();
+  return { status: "verified" };
+}
+
 function normalizePhone(phone) {
   return String(phone || "").replace(/[^\d+]/g, "");
 }

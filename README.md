@@ -76,6 +76,7 @@ Useful commands:
 npm run seed              # seed the active data store
 npm run migrate:postgres  # copy the current JSON data into PostgreSQL
 npm run backup            # create a compressed backup archive
+npm run verify:smtp       # verify SMTP credentials before launch
 ```
 
 ## Production environment
@@ -144,8 +145,9 @@ http://localhost:5000
 3. Create or connect a PostgreSQL database and set `DATABASE_URL`.
 4. Add `CLIENT_ORIGIN` and `PUBLIC_APP_URL` after the service URL is known.
 5. Add SMTP credentials, Twilio credentials, UPI display name, upload settings, Sentry DSN, `GOOGLE_SITE_VERIFICATION`, and `INITIAL_OWNER_PASSWORD`.
-6. Open `/api/health` to confirm PostgreSQL, QR payments, notifications, backups, Sentry, and launch health.
-7. Use `Authorization: Bearer <METRICS_TOKEN>` to scrape `/api/metrics`.
+6. Run `npm run verify:smtp` after adding SMTP values. It must pass before password reset OTP and order notification emails can be trusted in production.
+7. Open `/api/health` to confirm PostgreSQL, QR payments, notifications, backups, Sentry, and launch health.
+8. Use `Authorization: Bearer <METRICS_TOKEN>` to scrape `/api/metrics`.
 
 ## Google Search / Public Access
 
@@ -173,6 +175,7 @@ npm run preflight # tests + production build
 npm run seed     # reset active data store to sample catalog and QA records
 npm run migrate:postgres # migrate JSON data into PostgreSQL
 npm run backup   # create a compressed backup
+npm run verify:smtp # verify SMTP login before launch
 npm run restore:backup -- <backup-file> --confirm # restore a backup after creating a safety backup
 npm start        # serve API and built frontend in production
 ```
