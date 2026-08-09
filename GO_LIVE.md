@@ -27,6 +27,8 @@ GOOGLE_SITE_VERIFICATION=google-search-console-token
 JWT_ACCESS_SECRET=long-random-secret
 JWT_REFRESH_SECRET=another-long-random-secret
 INITIAL_OWNER_PASSWORD=private-strong-owner-password
+OWNER_LOGIN_PASSWORD=assigned-owner-password
+REQUIRE_PRIVATE_OWNER_PASSWORD=false
 UPI_PAYEE_NAME=Your Store UPI Name
 UPI_QR_IMAGE_URL=/bharatpe-payment-qr.jpeg
 UPLOAD_DIR=/data/uploads
@@ -89,6 +91,17 @@ REQUIRE_EMAIL_NOTIFICATIONS=false
 ```
 
 Do not put the real `SMTP_PASS` in GitHub. Add it only in Render's Environment screen.
+
+## Owner Login In Production
+
+Owner signup is disabled. The backend automatically creates or repairs only these two owner accounts in the live database:
+
+```text
+subhalaxmia294@gmail.com
+shraddheyamrout@gmail.com
+```
+
+Set `OWNER_LOGIN_PASSWORD` in Render if you want to control their owner password from Render. If it is blank, the assigned project password is used.
 
 ## 3. Seed Or Migrate Data
 

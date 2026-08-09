@@ -53,17 +53,43 @@ const uploadRoot = path.resolve(process.env.UPLOAD_DIR || path.join(appRoot, "se
 const advancePercent = 50;
 const upiQrImageUrl = process.env.UPI_QR_IMAGE_URL || "/bharatpe-payment-qr.jpeg";
 const upiPayeeName = process.env.UPI_PAYEE_NAME || "BharatPe UPI";
-const allowedOwnerEmails = new Set([
-  "subhalaxmia294@gmail.com",
-  "shraddheyamrout@gmail.com"
-]);
+const assignedOwnerAccounts = [
+  {
+    id: "u-owner",
+    name: "Subhalaxmi Owner",
+    email: "subhalaxmia294@gmail.com",
+    phone: "+91 90000 10001"
+  },
+  {
+    id: "u-owner-2",
+    name: "Shraddheyam Rout",
+    email: "shraddheyamrout@gmail.com",
+    phone: "+91 90000 10002"
+  }
+];
+const allowedOwnerEmails = new Set(assignedOwnerAccounts.map((owner) => owner.email));
+const defaultAssignedOwnerPassword = "Shraddheyam";
+
+function looksPlaceholder(value) {
+  return /change-this|replace-with|your-|your_|example|private-random|long-random/i.test(String(value || ""));
+}
+
+function assignedOwnerPassword() {
+  const configuredPassword = String(process.env.OWNER_LOGIN_PASSWORD || "").trim();
+  return configuredPassword && !looksPlaceholder(configuredPassword)
+    ? configuredPassword
+    : defaultAssignedOwnerPassword;
+}
 
 function assertProductionConfig() {
   if (process.env.NODE_ENV !== "production") return;
-  const looksPlaceholder = (value) => /change-this|replace-with|your-|your_|example|private-random|long-random/i.test(String(value || ""));
   const unsafeAccessSecret = !process.env.JWT_ACCESS_SECRET || process.env.JWT_ACCESS_SECRET.length < 32 || looksPlaceholder(process.env.JWT_ACCESS_SECRET);
   const unsafeRefreshSecret = !process.env.JWT_REFRESH_SECRET || process.env.JWT_REFRESH_SECRET.length < 32 || looksPlaceholder(process.env.JWT_REFRESH_SECRET);
-  const unsafeOwnerPassword = !process.env.INITIAL_OWNER_PASSWORD || process.env.INITIAL_OWNER_PASSWORD.length < 12 || looksPlaceholder(process.env.INITIAL_OWNER_PASSWORD);
+  const unsafeOwnerPassword = process.env.REQUIRE_PRIVATE_OWNER_PASSWORD === "true" && (
+    !process.env.OWNER_LOGIN_PASSWORD ||
+    process.env.OWNER_LOGIN_PASSWORD.length < 8 ||
+    looksPlaceholder(process.env.OWNER_LOGIN_PASSWORD)
+  );
   const unsafeMetricsToken = !process.env.METRICS_TOKEN || process.env.METRICS_TOKEN.length < 24 || looksPlaceholder(process.env.METRICS_TOKEN);
   const missing = [];
   if (unsafeAccessSecret) missing.push("JWT_ACCESS_SECRET");
@@ -71,7 +97,7 @@ function assertProductionConfig() {
   if (!process.env.CLIENT_ORIGIN) missing.push("CLIENT_ORIGIN");
   if (!process.env.PUBLIC_APP_URL) missing.push("PUBLIC_APP_URL");
   if (!process.env.DATABASE_URL) missing.push("DATABASE_URL");
-  if (unsafeOwnerPassword) missing.push("INITIAL_OWNER_PASSWORD with at least 12 non-placeholder characters");
+  if (unsafeOwnerPassword) missing.push("OWNER_LOGIN_PASSWORD with at least 8 non-placeholder characters");
   if (process.env.REQUIRE_EMAIL_NOTIFICATIONS === "true" && !isEmailConfigured()) {
     missing.push("SMTP_* and NOTIFICATION_FROM_EMAIL");
   }
@@ -135,6 +161,77 @@ function asyncHandler(handler) {
 
 function nowIso() {
   return new Date().toISOString();
+}
+
+async function passwordMatches(password, hash) {
+  try {
+    return Boolean(hash) && await bcrypt.compare(password, hash);
+  } catch {
+    return false;
+  }
+}
+
+async function syncAssignedOwners(db) {
+  const password = assignedOwnerPassword();
+  const ownerHash = await bcrypt.hash(password, 10);
+  let changed = false;
+
+  for (const account of assignedOwnerAccounts) {
+    const email = account.email.toLowerCase();
+    let user = db.users.find((item) => String(item.email || "").toLowerCase().trim() === email);
+
+    if (!user) {
+      const preferredIdAvailable = !db.users.some((item) => item.id === account.id);
+      user = {
+        id: preferredIdAvailable ? account.id : id("u"),
+        name: account.name,
+        email,
+        passwordHash: ownerHash,
+        role: "owner",
+        phone: account.phone,
+        addresses: [],
+        refreshTokens: [],
+        createdAt: nowIso()
+      };
+      db.users.push(user);
+      changed = true;
+      continue;
+    }
+
+    const updates = {
+      name: user.name || account.name,
+      email,
+      role: "owner",
+      phone: user.phone || account.phone,
+      addresses: Array.isArray(user.addresses) ? user.addresses : [],
+      refreshTokens: Array.isArray(user.refreshTokens) ? user.refreshTokens : []
+    };
+
+    for (const [key, value] of Object.entries(updates)) {
+      if (user[key] !== value) {
+        user[key] = value;
+        changed = true;
+      }
+    }
+
+    if (!(await passwordMatches(password, user.passwordHash))) {
+      user.passwordHash = ownerHash;
+      user.refreshTokens = [];
+      changed = true;
+    }
+  }
+
+  return changed;
+}
+
+async function syncAssignedOwnersFromStore() {
+  const db = await readDb();
+  if (await syncAssignedOwners(db)) {
+    await writeDb(db);
+    logger.info("assigned_owners_synced", {
+      owners: assignedOwnerAccounts.map((owner) => owner.email)
+    });
+  }
 }
 
 function splitPayment(total) {
@@ -1202,8 +1299,13 @@ app.post("/api/auth/signup/:role", asyncHandler(async (req, res) => {
 
 app.post("/api/auth/login", asyncHandler(async (req, res) => {
   const { email, password } = req.body;
+  const normalizedEmail = String(email || "").toLowerCase().trim();
   const db = await readDb();
-  const user = db.users.find((item) => item.email === String(email || "").toLowerCase().trim());
+  if (allowedOwnerEmails.has(normalizedEmail) && await syncAssignedOwners(db)) {
+    await writeDb(db);
+  }
+
+  const user = db.users.find((item) => item.email === normalizedEmail);
 
   if (!user || !(await bcrypt.compare(String(password || ""), user.passwordHash))) {
     return res.status(401).json({ message: "Invalid email or password" });
@@ -2507,6 +2609,7 @@ app.use((err, req, res, _next) => {
 });
 
 await ensureDb();
+await syncAssignedOwnersFromStore();
 scheduleDailyBackups();
 
 if (process.env.NODE_ENV !== "test") {

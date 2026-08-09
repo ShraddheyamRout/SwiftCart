@@ -93,6 +93,8 @@ GOOGLE_SITE_VERIFICATION=google-search-console-token
 JWT_ACCESS_SECRET=long-random-secret
 JWT_REFRESH_SECRET=another-long-random-secret
 INITIAL_OWNER_PASSWORD=private-strong-owner-password
+OWNER_LOGIN_PASSWORD=assigned-owner-password
+REQUIRE_PRIVATE_OWNER_PASSWORD=false
 DATABASE_URL=postgresql://user:password@host:5432/database
 POSTGRES_SSL=true
 UPI_PAYEE_NAME=Your Store UPI Name
@@ -125,6 +127,15 @@ VITE_SENTRY_TRACES_SAMPLE_RATE=0.05
 ```
 
 Owner access is restricted to the approved seeded owner emails. Do not expose owner signup publicly.
+
+The app automatically keeps these two owner accounts available in production:
+
+```text
+subhalaxmia294@gmail.com
+shraddheyamrout@gmail.com
+```
+
+They use `OWNER_LOGIN_PASSWORD` when it is set. If `OWNER_LOGIN_PASSWORD` is blank, the assigned project password is used so the two owners can still access the live dashboard without signup.
 
 ## Deploy with Docker
 

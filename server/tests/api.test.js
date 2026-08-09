@@ -3,6 +3,7 @@ import { after, before, describe, it } from "node:test";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import bcrypt from "bcryptjs";
 
 process.env.NODE_ENV = "test";
 process.env.PORT = "0";
@@ -88,6 +89,23 @@ describe("StudentCart API", () => {
     assert.equal(response.status, 403);
     const data = await response.json();
     assert.match(data.message, /Owner signup is disabled/);
+  });
+
+  it("repairs assigned owner accounts in an existing database", async () => {
+    const raw = JSON.parse(await fs.readFile(process.env.DATA_FILE, "utf8"));
+    const owner = raw.users.find((user) => user.email === ownerEmail);
+    owner.role = "customer";
+    owner.passwordHash = await bcrypt.hash("WrongLivePassword123", 10);
+    owner.refreshTokens = ["stale-token"];
+    await fs.writeFile(process.env.DATA_FILE, JSON.stringify(raw, null, 2));
+
+    const session = await login(ownerEmail, ownerPassword);
+    assert.equal(session.user.role, "owner");
+
+    const response = await request("/api/owner/analytics", {
+      headers: { Authorization: `Bearer ${session.accessToken}` }
+    });
+    assert.equal(response.status, 200);
   });
 
   it("supports customer signup and server-side logout", async () => {

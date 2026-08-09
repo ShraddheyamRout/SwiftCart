@@ -23,6 +23,10 @@ services:
         generateValue: true
       - key: INITIAL_OWNER_PASSWORD
         sync: false
+      - key: OWNER_LOGIN_PASSWORD
+        sync: false
+      - key: REQUIRE_PRIVATE_OWNER_PASSWORD
+        value: "false"
       - key: CLIENT_ORIGIN
         sync: false
       - key: PUBLIC_APP_URL
