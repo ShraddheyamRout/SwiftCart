@@ -72,7 +72,9 @@ function assertProductionConfig() {
   if (!process.env.PUBLIC_APP_URL) missing.push("PUBLIC_APP_URL");
   if (!process.env.DATABASE_URL) missing.push("DATABASE_URL");
   if (unsafeOwnerPassword) missing.push("INITIAL_OWNER_PASSWORD with at least 12 non-placeholder characters");
-  if (!isEmailConfigured()) missing.push("SMTP_* and NOTIFICATION_FROM_EMAIL");
+  if (process.env.REQUIRE_EMAIL_NOTIFICATIONS === "true" && !isEmailConfigured()) {
+    missing.push("SMTP_* and NOTIFICATION_FROM_EMAIL");
+  }
   if (process.env.REQUIRE_SMS_NOTIFICATIONS === "true" && !isSmsConfigured()) {
     missing.push("SMS_PROVIDER=twilio and TWILIO_*");
   }

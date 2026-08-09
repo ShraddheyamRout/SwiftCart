@@ -39,6 +39,7 @@ SMTP_SECURE=false
 SMTP_USER=smtp-user
 SMTP_PASS=smtp-password
 NOTIFICATION_FROM_EMAIL=orders@your-domain.com
+REQUIRE_EMAIL_NOTIFICATIONS=false
 SMS_PROVIDER=twilio
 REQUIRE_SMS_NOTIFICATIONS=false
 TWILIO_ACCOUNT_SID=twilio_sid
@@ -84,6 +85,7 @@ SMTP_SECURE=false
 SMTP_USER=b4f127001@smtp-brevo.com
 SMTP_PASS=<your Brevo SMTP key>
 NOTIFICATION_FROM_EMAIL=subhalaxmia294@gmail.com
+REQUIRE_EMAIL_NOTIFICATIONS=false
 ```
 
 Do not put the real `SMTP_PASS` in GitHub. Add it only in Render's Environment screen.

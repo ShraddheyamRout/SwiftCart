@@ -53,6 +53,8 @@ services:
         sync: false
       - key: NOTIFICATION_FROM_EMAIL
         value: subhalaxmia294@gmail.com
+      - key: REQUIRE_EMAIL_NOTIFICATIONS
+        value: "false"
       - key: SMS_PROVIDER
         value: twilio
       - key: REQUIRE_SMS_NOTIFICATIONS
