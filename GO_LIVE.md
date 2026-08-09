@@ -67,6 +67,27 @@ If this fails with `535 Authentication failed`, regenerate the Brevo SMTP key an
 
 If this fails with `525 Unauthorized IP address`, Brevo accepted the login format but blocked the server IP. In Brevo, open Settings > Security > Authorized IPs and authorize the outbound IP of your local machine or hosting server, then run `npm run verify:smtp` again.
 
+## Render SMTP Startup Error
+
+If Render shows:
+
+```text
+Production configuration missing: SMTP_* and NOTIFICATION_FROM_EMAIL
+```
+
+the deployment is missing SMTP environment variables in Render. Add these in Render > your service > Environment:
+
+```text
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=b4f127001@smtp-brevo.com
+SMTP_PASS=<your Brevo SMTP key>
+NOTIFICATION_FROM_EMAIL=subhalaxmia294@gmail.com
+```
+
+Do not put the real `SMTP_PASS` in GitHub. Add it only in Render's Environment screen.
+
 ## 3. Seed Or Migrate Data
 
 For a fresh production database:

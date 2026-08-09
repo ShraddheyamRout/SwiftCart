@@ -42,17 +42,17 @@ services:
       - key: JSON_BODY_LIMIT
         value: 30mb
       - key: SMTP_HOST
-        sync: false
+        value: smtp-relay.brevo.com
       - key: SMTP_PORT
         value: "587"
       - key: SMTP_SECURE
         value: "false"
       - key: SMTP_USER
-        sync: false
+        value: b4f127001@smtp-brevo.com
       - key: SMTP_PASS
         sync: false
       - key: NOTIFICATION_FROM_EMAIL
-        sync: false
+        value: subhalaxmia294@gmail.com
       - key: SMS_PROVIDER
         value: twilio
       - key: REQUIRE_SMS_NOTIFICATIONS

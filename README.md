@@ -149,6 +149,19 @@ http://localhost:5000
 7. Open `/api/health` to confirm PostgreSQL, QR payments, notifications, backups, Sentry, and launch health.
 8. Use `Authorization: Bearer <METRICS_TOKEN>` to scrape `/api/metrics`.
 
+For the current Brevo account, set these in Render's Environment screen:
+
+```text
+SMTP_HOST=smtp-relay.brevo.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USER=b4f127001@smtp-brevo.com
+SMTP_PASS=<your Brevo SMTP key>
+NOTIFICATION_FROM_EMAIL=subhalaxmia294@gmail.com
+```
+
+Keep the real `SMTP_PASS` only in Render and your local `.env`, not in GitHub.
+
 ## Google Search / Public Access
 
 After deployment, anyone can access the app from your public link. For Google discovery:
