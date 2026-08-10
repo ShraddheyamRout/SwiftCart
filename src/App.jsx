@@ -87,9 +87,7 @@ const categoryVisuals = {
 };
 const promiseCards = [
   { label: "8-18 min", helper: "local delivery", icon: Truck },
-  { label: "QR / UPI", helper: "manual verification", icon: QrCode },
-  { label: "Invoices", helper: "downloadable PDF", icon: ReceiptText },
-  { label: "Protected", helper: "JWT and RBAC", icon: ShieldCheck }
+  { label: "QR / UPI", helper: "manual verification", icon: QrCode }
 ];
 const defaultFilters = {
   search: "",
